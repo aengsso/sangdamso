@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>다이어리 분권화 상담소</title>
-<meta name="claude:search" content="가지고 있는 다이어리와 적고 싶은 주제를 고르면 어느 권에 무엇을 쓸지 나눠 주는 한국어 도구. 윅스형 위클리나 6공 바인더 같은 종류 버튼으로 다이어리를 추가하고 주제를 누르면 분권화 유형 이름과 함께 권별 용도와 이유, 지킬 규칙이 색인 카드 모양으로 나오고, 주제마다 어떻게 적는지 보여 주는 예시 그림을 눌러서 크게 볼 수 있다. 모눈 종이 바탕에 형광펜 색을 쓴 문구 느낌의 화면. 다이어리 셋업, 수첩회의, 플래너 나눠 쓰기 도우미. 상담 주제를 더 늘릴 수 있는 왬식이 상담소의 첫 주제다.">
+<meta name="claude:search" content="다이어리와 노트 쓰는 법을 골라 주는 한국어 도구 모음, 왬식이 상담소. 가진 다이어리와 적고 싶은 주제를 고르면 어느 권에 무엇을 쓸지 나눠 주는 분권화 상담, 질문 다섯 개로 맞는 다이어리 생김새를 찾는 상담, 모눈과 도트 노트에 무엇부터 그릴지 추천하는 상담이 있다. 모눈 종이 바탕에 형광펜 색을 쓴 문구 느낌의 화면이고 예시 그림을 눌러 크게 볼 수 있다. 다이어리 셋업, 수첩회의, 불렛저널 도우미.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
@@ -95,6 +95,27 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .type-name { font-family: var(--display); font-weight: 700; font-size: clamp(32px, 9vw, 44px); line-height: 1.1; }
 .type-name mark { background: linear-gradient(transparent 55%, var(--hl-pink) 55%, var(--hl-pink) 92%, transparent 92%); color: inherit; padding: 0 4px; }
 .type p { margin: 0; font-size: 15px; color: var(--ink-soft); }
+.examples { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; color: var(--ink-soft); }
+.preset[aria-pressed="true"] { background: var(--hl-yellow); border-style: solid; }
+.quiz { display: flex; flex-direction: column; gap: 14px; }
+.q { background: var(--card); border: 1.5px solid var(--ink); border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.q-title { margin: 0; font-family: var(--display); font-weight: 700; font-size: 22px; line-height: 1.25; }
+.spec { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.spec li { display: grid; grid-template-columns: 3.4em 1fr; gap: 2px 10px; }
+.spec .k { font-size: 14px; color: var(--ink-soft); padding-top: 2px; }
+.spec .v { font-size: 17px; }
+.spec small { grid-column: 2; font-size: 14px; color: var(--ink-soft); }
+.note .shots { padding-left: 0; }
+.picks { display: flex; flex-direction: column; gap: 14px; }
+.pick { background: var(--card); border: 1.5px solid var(--ink); border-radius: 6px; padding: 12px; display: grid; grid-template-columns: 132px 1fr; gap: 12px; align-items: start; }
+.pick .shot { width: 132px; }
+.pick-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.pick-name { font-family: var(--display); font-weight: 700; font-size: 24px; line-height: 1.15; }
+.pick-name .rank { color: var(--pen); margin-right: 6px; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.badge { font-size: 13px; border: 1.5px solid var(--ink); border-radius: 999px; padding: 1px 9px; background: var(--hl-mint); }
+.badge.alt { background: var(--hl-lilac); }
+.pick-body p { margin: 0; font-size: 15px; color: var(--ink-soft); }
 .result { display: flex; flex-direction: column; gap: 16px; }
 .summary { margin: 0; font-family: var(--display); font-weight: 700; font-size: 24px; line-height: 1.3; }
 .cards { display: flex; flex-direction: column; gap: 14px; }
@@ -180,6 +201,40 @@ footer a { color: var(--pen); }
   </section>
   </div>
 
+  <div class="tool" id="tool-diary-pick" hidden>
+  <header>
+    <span class="eyebrow">사기 전에 3분</span>
+    <h1>나한테 맞는 <mark>다이어리</mark> 찾기</h1>
+    <p class="lead">다섯 가지만 고르면 어떤 생김새의 다이어리가 맞는지 알려 드려요. 상품 이름이 아니라 형태, 속지, 크기, 날짜를 골라 드려요.</p>
+  </header>
+  <section aria-labelledby="h-pick-q">
+    <h2 id="h-pick-q"><span class="num">1</span>다섯 가지 질문</h2>
+    <p class="hint">처음엔 예시로 골라져 있어요. 내 경우에 맞게 바꿔 보세요.</p>
+    <div class="quiz" id="pick-quiz"></div>
+  </section>
+  <section aria-labelledby="h-pick-r">
+    <h2 id="h-pick-r"><span class="num">2</span>추천 결과</h2>
+    <div class="result" id="pick-result" aria-live="polite"></div>
+  </section>
+  </div>
+
+  <div class="tool" id="tool-note-start" hidden>
+  <header>
+    <span class="eyebrow">빈 노트 앞에서 막막할 때</span>
+    <h1>모눈, 도트 노트 <mark>첫 장</mark> 추천</h1>
+    <p class="lead">모눈이나 도트 노트를 샀는데 뭘 그려야 할지 모르겠다면, 세 가지만 골라 보세요. 따라 그릴 예시 세 장을 골라 드려요.</p>
+  </header>
+  <section aria-labelledby="h-note-q">
+    <h2 id="h-note-q"><span class="num">1</span>세 가지 질문</h2>
+    <p class="hint">처음엔 예시로 골라져 있어요. 내 경우에 맞게 바꿔 보세요.</p>
+    <div class="quiz" id="note-quiz"></div>
+  </section>
+  <section aria-labelledby="h-note-r">
+    <h2 id="h-note-r"><span class="num">2</span>이것부터 그려 보세요</h2>
+    <div class="result" id="note-result" aria-live="polite"></div>
+  </section>
+  </div>
+
   <dialog id="viewer" aria-labelledby="viewer-title">
     <img id="viewer-img" alt="">
     <div class="viewer-foot">
@@ -198,7 +253,9 @@ footer a { color: var(--pen); }
 <script>
 /* 상담 주제 목록. 주소 뒤에 #아이디를 붙이면 그 주제가 열린다. 주제가 둘 이상이면 위쪽에 고르는 메뉴가 생긴다 */
 const TOOLS = [
-  { id: "diary-split", name: "다이어리 분권화", title: "다이어리 분권화 상담소" }
+  { id: "diary-split", name: "다이어리 분권화", title: "다이어리 분권화 상담소" },
+  { id: "diary-pick", name: "다이어리 찾기", title: "나한테 맞는 다이어리 찾기" },
+  { id: "note-start", name: "모눈, 도트 첫 장", title: "모눈, 도트 노트 첫 장 추천" }
 ];
 
 const TOPICS = [
@@ -218,21 +275,37 @@ const SHOTS = {
   diary: [["oneline", "한 줄 일기"], ["mood", "기분 동그라미"]], blog: [["blog", "발행 주간 기록"]],
   study: [["timetable", "주간 시간표"]], money: [["ledger", "가계부"], ["saving", "저금 100칸"]],
   wish: [["wish", "위시리스트"]], habit: [["habit", "습관 트래커"]],
-  media: [["movie", "영화 기록"], ["shelf", "책장"]], health: [["sleep", "수면 기록"]]
+  media: [["movie", "영화 기록"], ["shelf", "책장"]], health: [["sleep", "수면 기록"]],
+  travel: [["travel", "여행 기록"]], memo: [["memo", "막노트"]]
 };
 const TAB_COLORS = ["--hl-yellow", "--hl-sky", "--hl-mint", "--hl-pink", "--hl-lilac"];
 
-const EXAMPLE = {
-  example: true,
-  diaries: [
-    { id: 1, name: "파일로팩스 A6", form: "binder", layouts: ["monthly", "free"], size: "m", dated: "dated" },
-    { id: 2, name: "킨보르 위클리", form: "bound", layouts: ["weekly", "free"], size: "m", dated: "dated" },
-    { id: 3, name: "다이소 6개월 만년형", form: "bound", layouts: ["weekly"], size: "s", dated: "undated" },
-    { id: 4, name: "다이소 A7 바인더 + 일력", form: "binder", layouts: ["daily"], size: "s", dated: "dated" },
-    { id: 5, name: "파일로팩스 A8", form: "binder", layouts: ["free"], size: "s", dated: "undated" }
-  ],
-  topics: ["schedule", "work", "diary", "blog", "money", "wish", "memo", "habit", "media", "travel"]
-};
+const EXAMPLES = [
+  { key: "wham", label: "왬식이 5권", note: "왬식이가 가진 다이어리 5권으로 채워 뒀어요.",
+    diaries: [
+      { id: 1, name: "파일로팩스 A6", form: "binder", layouts: ["monthly", "free"], size: "m", dated: "dated" },
+      { id: 2, name: "킨보르 위클리", form: "bound", layouts: ["weekly", "free"], size: "m", dated: "dated" },
+      { id: 3, name: "다이소 6개월 만년형", form: "bound", layouts: ["weekly"], size: "s", dated: "undated" },
+      { id: 4, name: "다이소 A7 바인더 + 일력", form: "binder", layouts: ["daily"], size: "s", dated: "dated" },
+      { id: 5, name: "파일로팩스 A8", form: "binder", layouts: ["free"], size: "s", dated: "undated" }
+    ],
+    topics: ["schedule", "work", "diary", "blog", "money", "wish", "memo", "habit", "media", "travel"] },
+  { key: "office", label: "직장인 3권", note: "회사에 다니면서 3권을 쓰는 경우를 가정한 예시예요.",
+    diaries: [
+      { id: 1, name: "윅스형 위클리", form: "bound", layouts: ["weekly", "free"], size: "m", dated: "dated" },
+      { id: 2, name: "하루 한 쪽 다이어리", form: "bound", layouts: ["monthly", "daily"], size: "m", dated: "dated" },
+      { id: 3, name: "미니 바인더", form: "binder", layouts: ["free"], size: "s", dated: "undated" }
+    ],
+    topics: ["schedule", "work", "diary", "money", "wish", "memo", "habit"] },
+  { key: "student", label: "학생 2권", note: "공부 기록 위주로 2권을 쓰는 경우를 가정한 예시예요.",
+    diaries: [
+      { id: 1, name: "먼슬리 노트", form: "bound", layouts: ["monthly", "free"], size: "m", dated: "dated" },
+      { id: 2, name: "만년 위클리", form: "bound", layouts: ["weekly"], size: "s", dated: "undated" }
+    ],
+    topics: ["schedule", "study", "diary", "habit", "memo"] }
+];
+const exampleOf = key => EXAMPLES.find(x => x.key === key) || EXAMPLES[0];
+const exampleState = key => { const e = exampleOf(key); return { example: e.key, diaries: JSON.parse(JSON.stringify(e.diaries)), topics: e.topics.slice() }; };
 const PRESETS = [
   ["윅스형 위클리", { form: "bound", layouts: ["weekly", "free"], size: "m", dated: "dated" }],
   ["하루 한 쪽 다이어리", { form: "bound", layouts: ["monthly", "daily"], size: "m", dated: "dated" }],
@@ -396,9 +469,12 @@ function chips(kind, name, options, picked, id) {
     (picked.includes(v) ? " checked" : "") + "><span>" + label + "</span></label>").join("");
 }
 function renderNotice() {
-  $("notice").innerHTML = state.example
-    ? '<p>지금 보이는 건 <b>예시</b>예요. 왬식이가 가진 다이어리 5권으로 채워 뒀어요.</p><button type="button" class="btn" data-act="mine">내 다이어리로 시작</button>'
-    : '<p>아래에서 다이어리 종류를 눌러 추가해 주세요. 이름은 안 적어도 돼요.</p><button type="button" class="btn ghost" data-act="example">예시 다시 보기</button>';
+  const e = state.example ? exampleOf(state.example) : null;
+  $("notice").innerHTML = (e
+    ? "<p>지금 보이는 건 <b>예시</b>예요. " + e.note + '</p><button type="button" class="btn" data-act="mine">내 다이어리로 시작</button>'
+    : "<p>아래에서 다이어리 종류를 눌러 추가해 주세요. 이름은 안 적어도 돼요.</p>") +
+    '<div class="examples"><span>예시 보기</span>' + EXAMPLES.map(x => '<button type="button" class="preset" data-act="example" data-key="' + x.key +
+      '" aria-pressed="' + (e === x) + '">' + x.label + "</button>").join("") + "</div>";
 }
 function renderDiaries() {
   renderNotice();
@@ -447,7 +523,7 @@ function renderResult() {
 function refresh(all) { if (all) { renderDiaries(); renderTopics(); } renderResult(); save(); $("copied").textContent = ""; $("copy-box").style.display = "none"; }
 
 const viewer = $("viewer");
-$("result").addEventListener("click", e => {
+document.addEventListener("click", e => {
   const b = e.target.closest(".shot"); if (!b) return;
   $("viewer-img").src = "img/" + b.dataset.shot + ".jpg";
   $("viewer-img").alt = b.dataset.name + " 예시 그림";
@@ -460,10 +536,18 @@ document.addEventListener("click", e => {
   const act = e.target.dataset && e.target.dataset.act;
   if (!act) return;
   if (act === "mine") state = { example: false, diaries: [], topics: [] };
-  if (act === "example") state = JSON.parse(JSON.stringify(EXAMPLE));
+  if (act === "example") state = exampleState(e.target.dataset.key);
   if (act === "remove") { const id = +e.target.closest(".diary").dataset.id; state.diaries = state.diaries.filter(d => d.id !== id); state.example = false; }
   refresh(true);
 });
+function addDiaryFrom(d) {
+  if (state.example) state = { example: false, diaries: [], topics: [] };
+  if (state.diaries.length >= 10) return false;
+  const id = Math.max(0, ...state.diaries.map(x => x.id)) + 1;
+  state.diaries.push({ id, name: d.name, form: d.form, layouts: d.layouts.slice(), size: d.size, dated: d.dated });
+  refresh(true);
+  return true;
+}
 $("preset-row").addEventListener("click", e => {
   const b = e.target.closest(".preset"); if (!b) return;
   const [label, shape] = PRESETS[+b.dataset.preset];
@@ -496,6 +580,126 @@ $("copy").addEventListener("click", async () => {
   }
 });
 
+/* 주제 2: 나한테 맞는 다이어리 찾기 */
+(function () {
+  const KEY = "diary-pick-v1";
+  const QS = [
+    ["write", "주로 뭘 적을 거예요?", [["schedule", "약속과 일정"], ["todo", "할 일"], ["diary", "일기"], ["mix", "이것저것 다"]]],
+    ["amount", "하루에 얼마나 적어요?", [["little", "한두 줄"], ["medium", "반 쪽쯤"], ["lot", "한 쪽 넘게"]]],
+    ["carry", "들고 다닐 거예요?", [["daily", "매일 들고 다녀요"], ["sometimes", "가끔요"], ["home", "집이나 책상에 둬요"]]],
+    ["steady", "얼마나 꾸준히 써요?", [["steady", "거의 매일 써요"], ["skip", "자주 빼먹어요"]]],
+    ["custom", "속지를 바꾸거나 꾸미는 걸 좋아해요?", [["yes", "좋아해요"], ["no", "있는 그대로 써요"]]]
+  ];
+  const LAYOUT = {
+    schedule: { little: [["monthly"], "약속만 적으면 한 달이 한눈에 보이는 월간으로 충분해요"], medium: [["monthly", "weekly"], "월간으로 한 달을 보고 주간에 자세히 적어요"], lot: [["weekly", "free"], "주간에 일정을 적고 넘치는 건 빈 속지에 적어요"] },
+    todo: { little: [["weekly"], "할 일 몇 개는 주간 칸에 다 들어가요"], medium: [["weekly", "free"], "주간에 할 일을 적고 빈 속지에 메모를 덧붙여요"], lot: [["daily"], "할 일이 많으면 하루에 한 쪽이 있어야 다 적어요"] },
+    diary: { little: [["weekly"], "한두 줄 일기는 주간 칸이면 돼요. 일주일이 한 번에 보여요"], medium: [["daily"], "반 쪽쯤 쓰려면 하루 한 쪽이 맞아요"], lot: [["free"], "길게 쓰는 날이 많으면 칸에 안 갇히는 빈 속지가 편해요"] },
+    mix: { little: [["free"], "정해진 칸이 없어야 이것저것 적기 편해요"], medium: [["weekly", "free"], "주간에 그날 일을, 빈 속지에 나머지를 적어요"], lot: [["monthly", "free"], "월간으로 날짜만 잡고 나머지는 빈 속지에 마음껏 적어요"] }
+  };
+  const L = { monthly: "월간", weekly: "주간", daily: "하루 한 쪽", free: "빈 속지" };
+  const PIC = { monthly: ["monthly", "먼슬리 달력"], weekly: ["weekly", "위클리"], free: ["memo", "막노트"] };
+  let a = { write: "todo", amount: "medium", carry: "daily", steady: "steady", custom: "no" };
+  try { const saved = JSON.parse(localStorage.getItem(KEY)); if (saved && QS.every(q => q[2].some(o => o[0] === saved[q[0]]))) a = saved; } catch (e) {}
+
+  function recommend() {
+    const [layouts, layoutWhy] = LAYOUT[a.write][a.amount];
+    const size = a.carry === "daily" ? (a.amount === "little" ? "s" : "m") : a.carry === "home" && a.amount === "lot" ? "l" : "m";
+    const sizeWhy = a.carry === "daily" ? (size === "s" ? "매일 들고 다니고 적는 양이 적어서 작은 게 좋아요" : "매일 들고 다니지만 적는 양이 있어서 너무 작으면 답답해요")
+      : a.carry === "home" && size === "l" ? "들고 다니지 않고 많이 적으니 큰 게 편해요" : "가방에 들어가면서 쓸 자리도 넉넉한 크기예요";
+    const dated = a.steady === "steady" ? "dated" : "undated";
+    const form = a.custom === "yes" ? "binder" : "bound";
+    const key = layouts.join("+");
+    const base = form === "binder" ? "바인더 + " + layouts.map(x => L[x].replace(" 속지", "")).join(", ") + " 속지"
+      : ({ "weekly+free": "윅스형 위클리", weekly: "위클리 다이어리", monthly: "먼슬리 다이어리", "monthly+weekly": "먼슬리 + 위클리 다이어리", daily: "하루 한 쪽 다이어리", free: "빈 노트", "monthly+free": "먼슬리 노트" })[key];
+    const name = (size === "s" ? "손바닥 " : size === "l" ? "큰 " : "") + (dated === "undated" ? "만년형 " : "") + base;
+    const check = [];
+    if (a.carry === "daily") check.push("가방에 넣고 다닐 거라 무게와 두께를 먼저 보세요.");
+    if (a.amount !== "little") check.push("칸 하나의 크기를 보세요. 평소 글씨로 적는 양이 들어가야 해요.");
+    if (form === "binder") check.push("링 구멍 수와 속지 크기를 확인하세요. 규격이 맞아야 속지를 사서 끼울 수 있어요.");
+    else check.push("180도로 펼쳐지는지 보세요. 안 펼쳐지면 안쪽에 쓰기 불편해요.");
+    if (dated === "undated") check.push("날짜를 직접 써야 하니 날짜 칸이 비어 있는지 확인하세요.");
+    return { name, layouts, layoutWhy, size, sizeWhy, dated, form, check };
+  }
+  function render() {
+    const r = recommend();
+    const pics = r.layouts.filter(x => PIC[x]).map(x => PIC[x]);
+    $("pick-result").innerHTML =
+      '<div class="type"><span class="type-eyebrow">이런 다이어리가 맞아요</span><span class="type-name"><mark>' + r.name + "</mark></span></div>" +
+      '<div class="note"><h3>생김새</h3><ul class="spec">' +
+      '<li><span class="k">속지</span><span class="v">' + r.layouts.map(x => L[x]).join(" + ") + "</span><small>" + r.layoutWhy + "</small></li>" +
+      '<li><span class="k">크기</span><span class="v">' + ({ s: "손바닥", m: "중간", l: "큼" })[r.size] + "</span><small>" + r.sizeWhy + "</small></li>" +
+      '<li><span class="k">날짜</span><span class="v">' + (r.dated === "dated" ? "날짜 인쇄" : "만년형") + "</span><small>" + (r.dated === "dated" ? "거의 매일 쓰니 날짜가 인쇄된 게 편해요" : "빼먹는 날이 있어도 빈칸이 안 남게 날짜를 직접 쓰는 게 좋아요") + "</small></li>" +
+      '<li><span class="k">형태</span><span class="v">' + (r.form === "binder" ? "바인더" : "제본") + "</span><small>" + (r.form === "binder" ? "속지를 빼고 끼우고 순서를 바꿀 수 있어요" : "가볍고 얇아요. 산 그대로 쓰면 돼요") + "</small></li></ul>" +
+      (pics.length ? '<div class="shots">' + pics.map(([file, nm]) => '<button type="button" class="shot" data-shot="' + file + '" data-name="' + nm + '" aria-label="' + nm + ' 예시 그림 크게 보기"><img src="img/' + file + '.jpg" alt="" loading="lazy" width="960" height="720"><span>' + nm + "</span></button>").join("") + "</div>" : "") + "</div>" +
+      '<div class="note"><h3>살 때 볼 것</h3><ul>' + r.check.map(x => "<li>" + x + "</li>").join("") + "</ul></div>" +
+      '<div class="actions"><button type="button" class="btn primary" id="pick-send">이 다이어리로 분권화 상담 하기</button><span class="copied" id="pick-msg" role="status"></span></div>';
+  }
+  $("pick-quiz").innerHTML = QS.map(([k, title, opts]) => '<div class="q"><p class="q-title">' + title + '</p><div class="row">' + chips("radio", "pick-" + k, opts, [a[k]], "pick-" + k) + "</div></div>").join("");
+  $("pick-quiz").addEventListener("change", () => {
+    for (const [k, , opts] of QS) for (const [v] of opts) if ($("pick-" + k + "-" + v).checked) a[k] = v;
+    try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {}
+    render();
+  });
+  $("pick-result").addEventListener("click", e => {
+    if (e.target.id !== "pick-send") return;
+    const r = recommend();
+    if (addDiaryFrom({ name: r.name, form: r.form, layouts: r.layouts, size: r.size, dated: r.dated })) location.hash = "diary-split";
+    else $("pick-msg").textContent = "분권화 상담에 다이어리가 이미 10권이에요. 한 권을 빼고 다시 눌러 주세요.";
+  });
+  render();
+})();
+
+/* 주제 3: 모눈, 도트 노트 첫 장 추천 */
+(function () {
+  const KEY = "note-start-v1";
+  const QS = [
+    ["paper", "어떤 노트예요?", [["grid", "모눈"], ["dot", "도트"], ["both", "둘 다 있어요"]]],
+    ["want", "노트로 뭘 하고 싶어요?", [["plan", "일정 관리"], ["habit", "습관, 건강"], ["money", "돈 관리"], ["mood", "기분, 일기"], ["hobby", "취미 기록"], ["fun", "그냥 재미로"]]],
+    ["effort", "얼마나 공들일래요?", [["quick", "금방 끝내고 싶어요"], ["slow", "공들여도 좋아요"]]]
+  ];
+  const PAGES = [
+    ["habit", "습관 트래커", "grid", ["habit"], "slow", "습관을 세로로, 날짜를 가로로 적고 한 날만 한 칸씩 칠해요."],
+    ["graph", "그래프", "grid", ["habit", "money"], "quick", "한 칸을 한 단위로 잡고 막대를 쌓거나 점을 찍어 이어요."],
+    ["sleep", "수면 기록", "dot", ["habit"], "slow", "가로를 시간으로 잡고 잠든 시간부터 일어난 시간까지 막대로 칠해요."],
+    ["ledger", "가계부", "grid", ["money"], "slow", "날짜, 내용, 분류, 금액 네 칸으로 표를 그리고 분류 칸만 색칠해요."],
+    ["saving", "저금 100칸", "grid", ["money"], "quick", "가로 10칸, 세로 10칸을 그리고 정한 금액을 모을 때마다 한 칸 칠해요."],
+    ["wish", "위시리스트", "dot", ["money"], "quick", "체크 칸, 물건, 가격을 한 줄씩 적고 사면 체크해요."],
+    ["monthly", "먼슬리 달력", "dot", ["plan"], "slow", "점을 세어 가로 7칸, 세로 5칸짜리 달력을 그려요."],
+    ["weekly", "위클리", "dot", ["plan"], "slow", "한 쪽을 여덟 칸으로 나눠 요일 일곱 칸과 메모 한 칸을 만들어요."],
+    ["timetable", "주간 시간표", "grid", ["plan"], "slow", "세로 한 칸을 한 시간으로 잡고 일정을 덩어리로 칠해요."],
+    ["oneline", "한 줄 일기", "dot", ["mood"], "quick", "날짜 숫자만 세로로 적어 두고 하루 한 줄씩 채워요."],
+    ["mood", "기분 동그라미", "dot", ["mood"], "slow", "날짜마다 동그라미를 그리고 그날 기분 색으로 칠해요."],
+    ["yearpixel", "이어 인 픽셀", "grid", ["mood"], "slow", "가로 31칸, 세로 12칸을 그리고 하루 한 칸을 그날 기분 색으로 칠해요."],
+    ["shelf", "책장", "grid", ["hobby"], "quick", "빈 책을 여러 권 그려 두고 한 권 읽을 때마다 칠해요."],
+    ["movie", "영화 기록", "dot", ["hobby"], "slow", "표 모양 칸을 미리 그려 두고 볼 때마다 제목, 날짜, 별점을 채워요."],
+    ["travel", "여행 기록", "dot", ["hobby"], "slow", "어디, 언제, 누구랑을 적고 다닌 곳을 한 줄로 이어요."],
+    ["pixelart", "픽셀 그림", "grid", ["fun"], "quick", "칸 수만 세어 색칠해요. 그림을 못 그려도 돼요."],
+    ["bingo", "빙고", "dot", ["fun", "habit"], "quick", "네모를 가로 4개, 세로 4개로 그려 해 볼 것을 적고, 하면 칠해요."],
+    ["memo", "막노트", "grid", ["fun"], "quick", "칸을 대충 나눠 생각나는 대로 적어요. 예쁘게 안 써도 돼요."]
+  ];
+  const SETUP = { grid: ["guide", "칸 나누기 가이드", "가로 칸을 2, 3, 4, 6으로 나눈 자리를 표시해 둬요. 다음 장부터 칸 셀 일이 줄어요."],
+    dot: ["symbols", "기호 정리", "할 일, 끝낸 일, 미룬 일 기호를 맨 앞 장에 적어 둬요. 한 해 동안 같은 기호를 써요."] };
+  let a = { paper: "grid", want: "habit", effort: "quick" };
+  try { const saved = JSON.parse(localStorage.getItem(KEY)); if (saved && QS.every(q => q[2].some(o => o[0] === saved[q[0]]))) a = saved; } catch (e) {}
+  const shot = (file, nm) => '<button type="button" class="shot" data-shot="' + file + '" data-name="' + nm + '" aria-label="' + nm + ' 예시 그림 크게 보기"><img src="img/' + file + '.jpg" alt="" loading="lazy" width="960" height="720"><span>크게 보기</span></button>';
+  function render() {
+    const scored = PAGES.map((p, i) => ({ p, i, s: (p[3].includes(a.want) ? 4 : 0) + (a.paper === "both" ? 1 : p[2] === a.paper ? 2 : 0) + (p[4] === a.effort ? 1 : 0) }))
+      .sort((x, y) => y.s - x.s || x.i - y.i).slice(0, 3);
+    const setups = a.paper === "both" ? [SETUP.grid, SETUP.dot] : [SETUP[a.paper]];
+    $("note-result").innerHTML = '<p class="hint">그림은 직접 그린 예시예요. 누르면 크게 보여요. 모눈 예시는 도트 노트에, 도트 예시는 모눈 노트에 칸을 세어 똑같이 그릴 수 있어요.</p>' +
+      '<div class="picks">' + scored.map(({ p }, n) => '<article class="pick">' + shot(p[0], p[1]) + '<div class="pick-body"><span class="pick-name"><span class="rank">' + (n + 1) + "</span>" + p[1] + "</span>" +
+        '<div class="badges"><span class="badge' + (p[2] === "dot" ? " alt" : "") + '">' + (p[2] === "grid" ? "모눈 예시" : "도트 예시") + '</span><span class="badge" style="background:var(--card)">' + (p[4] === "quick" ? "금방 그려요" : "공들여 그려요") + "</span></div><p>" + p[5] + "</p></div></article>").join("") + "</div>" +
+      '<div class="note"><h3>맨 앞 장에 먼저 그려 두면 좋은 것</h3><div class="picks">' + setups.map(s => '<article class="pick" style="border:0;padding:0">' + shot(s[0], s[1]) + '<div class="pick-body"><span class="pick-name">' + s[1] + "</span><p>" + s[2] + "</p></div></article>").join("") + "</div></div>";
+  }
+  $("note-quiz").innerHTML = QS.map(([k, title, opts]) => '<div class="q"><p class="q-title">' + title + '</p><div class="row">' + chips("radio", "note-" + k, opts, [a[k]], "note-" + k) + "</div></div>").join("");
+  $("note-quiz").addEventListener("change", () => {
+    for (const [k, , opts] of QS) for (const [v] of opts) if ($("note-" + k + "-" + v).checked) a[k] = v;
+    try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {}
+    render();
+  });
+  render();
+})();
+
 function route() {
   const tool = TOOLS.find(x => x.id === location.hash.slice(1)) || TOOLS[0];
   for (const x of TOOLS) { const el = $("tool-" + x.id); if (el) el.hidden = x !== tool; }
@@ -504,7 +708,7 @@ function route() {
   nav.hidden = TOOLS.length < 2;
   nav.innerHTML = TOOLS.map(x => '<a href="#' + x.id + '"' + (x === tool ? ' aria-current="page"' : "") + ">" + x.name + "</a>").join("");
 }
-window.addEventListener("hashchange", route);
+window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
 route();
 
 /* 방문자 수. 가입 없는 무료 카운터를 쓴다. 같은 브라우저는 하루에 한 번만 세서 새로고침으로는 늘지 않는다.
@@ -536,7 +740,7 @@ countVisit();
 function start(saved) {
   state = saved && Array.isArray(saved.diaries) && saved.diaries.length ? saved : null;
   if (!state) { try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} }
-  if (!state || !Array.isArray(state.diaries) || !Array.isArray(state.topics) || (!state.diaries.length && state.example !== false)) state = JSON.parse(JSON.stringify(EXAMPLE));
+  if (!state || !Array.isArray(state.diaries) || !Array.isArray(state.topics) || (!state.diaries.length && state.example !== false)) state = exampleState("wham");
   renderDiaries(); renderTopics(); renderResult();
 }
 const hot = window.claude && window.claude.hot;
