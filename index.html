@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>다이어리 분권화 상담소</title>
+<meta name="claude:search" content="가지고 있는 다이어리와 적고 싶은 주제를 고르면 어느 권에 무엇을 쓸지 나눠 주는 한국어 도구. 윅스형 위클리나 6공 바인더 같은 종류 버튼으로 다이어리를 추가하고 주제를 누르면 분권화 유형 이름과 함께 권별 용도와 이유, 지킬 규칙이 색인 카드 모양으로 나오고, 주제마다 어떻게 적는지 보여 주는 예시 그림을 눌러서 크게 볼 수 있다. 모눈 종이 바탕에 형광펜 색을 쓴 문구 느낌의 화면. 다이어리 셋업, 수첩회의, 플래너 나눠 쓰기 도우미. 상담 주제를 더 늘릴 수 있는 왬식이 상담소의 첫 주제다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* 모눈 종이 위에 색인 카드를 올려놓은 책상. 색은 형광펜 다섯 자루와 파란 볼펜 하나 */
+  --paper: #f3f5f8;
+  --grid: #dbe2ea;
+  --card: #ffffff;
+  --ink: #2a3042;
+  --ink-soft: #5d667a;
+  --pen: #2c55c7;
+  --hl-yellow: #ffe57a;
+  --hl-pink: #ffc4d0;
+  --hl-mint: #bfe8cf;
+  --hl-sky: #bddcf5;
+  --hl-lilac: #d9ccf2;
+  --display: "Gaegu", "Nanum Pen Script", "Apple SD Gothic Neo", sans-serif;
+  --body: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.65;
+  word-break: keep-all;
+}
+main { max-width: 720px; margin: 0 auto; padding: 28px 16px 64px; display: flex; flex-direction: column; gap: 36px; }
+.site-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; border-bottom: 1.5px dashed #b9c2d0; padding-bottom: 12px; }
+.site-name { font-family: var(--display); font-weight: 700; font-size: 22px; line-height: 1.2; color: var(--ink); text-decoration: none; }
+.site-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.site-nav[hidden] { display: none; }
+.site-nav a { border: 1.5px solid #b9c2d0; border-radius: 999px; padding: 4px 12px; font-size: 15px; color: var(--ink); text-decoration: none; background: var(--card); }
+.site-nav a[aria-current="page"] { border-color: var(--ink); background: var(--hl-yellow); }
+.tool { display: flex; flex-direction: column; gap: 36px; }
+.tool[hidden] { display: none; }
+header { display: flex; flex-direction: column; gap: 10px; padding-top: 8px; }
+.eyebrow { font-family: var(--display); font-size: 20px; color: var(--pen); font-weight: 700; }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(40px, 11vw, 64px); line-height: 1.05; margin: 0; text-wrap: balance; }
+h1 mark { background: linear-gradient(transparent 55%, var(--hl-yellow) 55%, var(--hl-yellow) 92%, transparent 92%); color: inherit; padding: 0 4px; }
+.lead { margin: 0; max-width: 34em; color: var(--ink-soft); }
+h2 { font-family: var(--display); font-weight: 700; font-size: 30px; line-height: 1.2; margin: 0; display: flex; align-items: baseline; gap: 10px; }
+h2 .num { color: var(--pen); }
+section { display: flex; flex-direction: column; gap: 14px; }
+.hint { margin: 0; color: var(--ink-soft); font-size: 15px; }
+
+.notice { background: var(--card); border: 1.5px dashed var(--pen); border-radius: 6px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: space-between; }
+.notice p { margin: 0; font-size: 15px; flex: 1 1 240px; }
+
+button { font: inherit; color: inherit; cursor: pointer; }
+.btn { border: 1.5px solid var(--ink); background: var(--card); border-radius: 6px; padding: 9px 14px; font-family: var(--display); font-weight: 700; font-size: 19px; line-height: 1.2; box-shadow: 2px 2px 0 var(--ink); }
+.btn:active { transform: translate(2px, 2px); box-shadow: none; }
+.btn.primary { background: var(--pen); border-color: var(--pen); color: #fff; box-shadow: 2px 2px 0 var(--ink); }
+.btn.ghost { box-shadow: none; border-style: dashed; }
+:focus-visible { outline: 3px solid var(--pen); outline-offset: 2px; }
+
+.diaries { display: flex; flex-direction: column; gap: 14px; }
+.diary { background: var(--card); border: 1.5px solid var(--ink); border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.diary-top { display: flex; gap: 10px; align-items: center; }
+.diary-top input { flex: 1; min-width: 0; font: inherit; font-family: var(--display); font-weight: 700; font-size: 22px; color: var(--ink); border: 0; border-bottom: 1.5px solid var(--ink); background: transparent; padding: 2px 2px 4px; border-radius: 0; }
+.diary-top input::placeholder { color: #a5adbb; }
+.remove { border: 0; background: transparent; color: var(--ink-soft); text-decoration: underline; font-size: 14px; padding: 6px 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.row-label { flex: 0 0 3.2em; font-size: 14px; color: var(--ink-soft); }
+.chip { position: relative; }
+.chip input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.chip span { display: block; border: 1.5px solid var(--line, #b9c2d0); border-radius: 999px; padding: 5px 12px; font-size: 15px; background: var(--card); }
+.chip input:checked + span { border-color: var(--ink); background: var(--hl-sky); }
+.chip input:focus-visible + span { outline: 3px solid var(--pen); outline-offset: 2px; }
+.topics .chip span { padding: 8px 14px; font-size: 16px; }
+.topics .chip input:checked + span { background: var(--hl-yellow); }
+
+.presets { display: flex; flex-direction: column; gap: 8px; }
+.preset-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.preset { border: 1.5px dashed var(--ink); background: var(--card); border-radius: 6px; padding: 7px 12px; font-size: 15px; line-height: 1.3; }
+.preset:hover { background: var(--hl-sky); border-style: solid; }
+.empty { margin: 0; background: var(--card); border: 1.5px dashed #b9c2d0; border-radius: 6px; padding: 14px; color: var(--ink-soft); font-size: 15px; }
+.type { background: var(--card); border: 1.5px solid var(--ink); border-radius: 6px; padding: 14px 16px 16px; box-shadow: 4px 4px 0 var(--ink); display: flex; flex-direction: column; gap: 6px; }
+.type-eyebrow { font-size: 14px; color: var(--pen); }
+.type-name { font-family: var(--display); font-weight: 700; font-size: clamp(32px, 9vw, 44px); line-height: 1.1; }
+.type-name mark { background: linear-gradient(transparent 55%, var(--hl-pink) 55%, var(--hl-pink) 92%, transparent 92%); color: inherit; padding: 0 4px; }
+.type p { margin: 0; font-size: 15px; color: var(--ink-soft); }
+.result { display: flex; flex-direction: column; gap: 16px; }
+.summary { margin: 0; font-family: var(--display); font-weight: 700; font-size: 24px; line-height: 1.3; }
+.cards { display: flex; flex-direction: column; gap: 14px; }
+.card { background: var(--card); border: 1.5px solid var(--ink); border-radius: 6px; display: grid; grid-template-columns: 26px 1fr; overflow: hidden; }
+.holes { border-right: 1.5px dashed #b9c2d0; background-image: radial-gradient(circle at 50% 50%, var(--paper) 0 5px, var(--ink) 5px 6.5px, transparent 7px); background-size: 26px 34px; background-position: 0 10px; }
+.card-body { display: flex; flex-direction: column; min-width: 0; }
+.tab { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 8px 14px; border-bottom: 1.5px solid var(--ink); }
+.role { font-family: var(--display); font-weight: 700; font-size: 26px; line-height: 1.1; }
+.dname { font-size: 15px; overflow-wrap: anywhere; }
+.daily { margin-left: auto; font-size: 13px; border: 1.5px solid var(--ink); border-radius: 999px; padding: 1px 9px; background: var(--card); white-space: nowrap; }
+.card ul { list-style: none; margin: 0; padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+.card li { display: flex; flex-direction: column; }
+.card li b { font-weight: 400; font-size: 17px; }
+.card li b::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); margin-right: 8px; vertical-align: middle; }
+.card li small { font-size: 14px; color: var(--ink-soft); padding-left: 15px; }
+.shots { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 0 0 15px; }
+.shot { border: 1.5px solid var(--ink); border-radius: 6px; background: var(--card); padding: 0; width: 108px; overflow: hidden; display: flex; flex-direction: column; text-align: left; }
+.shot img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; background: var(--paper); }
+.shot span { font-size: 13px; line-height: 1.3; padding: 4px 6px 5px; border-top: 1.5px solid var(--ink); }
+.shot:hover { box-shadow: 2px 2px 0 var(--ink); }
+dialog { border: 1.5px solid var(--ink); border-radius: 6px; padding: 12px; width: min(92vw, 720px); max-height: 92vh; background: var(--card); color: var(--ink); }
+dialog::backdrop { background: rgba(42, 48, 66, .55); }
+dialog img { display: block; width: 100%; height: auto; border: 1.5px solid var(--ink); border-radius: 4px; }
+.viewer-foot { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; padding-top: 10px; }
+.viewer-foot p { margin: 0; font-size: 14px; color: var(--ink-soft); flex: 1 1 200px; }
+.viewer-foot b { display: block; font-family: var(--display); font-size: 22px; color: var(--ink); line-height: 1.2; }
+.card.rest .tab { background: #e9edf2; }
+.card.rest p { margin: 0; padding: 12px 14px 14px; font-size: 15px; color: var(--ink-soft); }
+.note { background: var(--card); border: 1.5px solid var(--ink); border-radius: 6px; padding: 14px; }
+.note h3 { font-family: var(--display); font-size: 24px; margin: 0 0 6px; line-height: 1.2; }
+.note ol, .note ul { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 4px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.copied { font-size: 15px; color: var(--pen); min-height: 1.6em; }
+#copy-box { width: 100%; min-height: 9em; font: inherit; font-size: 14px; border: 1.5px solid var(--ink); border-radius: 6px; padding: 10px; display: none; }
+footer { font-size: 14px; color: var(--ink-soft); border-top: 1.5px dashed #b9c2d0; padding-top: 16px; }
+footer a { color: var(--pen); }
+.visits { font-family: var(--display); font-size: 20px; color: var(--ink); }
+.visits[hidden] { display: none; }
+.visits b { color: var(--pen); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) { .card { animation: drop .28s ease-out both; } }
+@keyframes drop { from { transform: translateY(6px); } to { transform: none; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="site-bar">
+    <a class="site-name" href="#diary-split">왬식이 상담소</a>
+    <nav class="site-nav" id="site-nav" aria-label="상담 주제" hidden></nav>
+  </div>
+
+  <!-- 상담 주제 하나가 .tool 하나다. 새 주제는 같은 모양으로 아래에 추가하고 스크립트의 TOOLS에 한 줄 넣는다 -->
+  <div class="tool" id="tool-diary-split">
+  <header>
+    <span class="eyebrow">혼자 하는 수첩회의</span>
+    <h1>다이어리 <mark>분권화</mark> 상담소</h1>
+    <p class="lead">다이어리를 여러 권 샀는데 어디에 뭘 쓸지 모르겠다면, 가진 다이어리와 적고 싶은 것을 골라 보세요. 어느 권에 무엇을 쓸지 나눠 드려요.</p>
+  </header>
+
+  <section aria-labelledby="h-diaries">
+    <h2 id="h-diaries"><span class="num">1</span>가진 다이어리</h2>
+    <div class="notice" id="notice"></div>
+    <div class="diaries" id="diaries"></div>
+    <div class="presets" id="presets">
+      <p class="hint"><b>다이어리 추가</b> 비슷한 종류를 누르면 생김새가 채워져요. 추가한 뒤에 고칠 수 있어요.</p>
+      <div class="preset-row" id="preset-row"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-topics">
+    <h2 id="h-topics"><span class="num">2</span>적고 싶은 것</h2>
+    <p class="hint">해당하는 걸 모두 눌러 주세요. 적을수록 오래 써요.</p>
+    <div class="row topics" id="topics"></div>
+  </section>
+
+  <section aria-labelledby="h-result">
+    <h2 id="h-result"><span class="num">3</span>상담 결과</h2>
+    <div class="result" id="result" aria-live="polite"></div>
+    <div class="actions">
+      <button type="button" class="btn primary" id="copy">결과 복사</button>
+      <span class="copied" id="copied" role="status"></span>
+    </div>
+    <textarea id="copy-box" readonly aria-label="복사할 결과"></textarea>
+  </section>
+  </div>
+
+  <dialog id="viewer" aria-labelledby="viewer-title">
+    <img id="viewer-img" alt="">
+    <div class="viewer-foot">
+      <p><b id="viewer-title"></b>직접 그린 예시 그림이에요. 그림 속 내용은 지어낸 거예요.</p>
+      <button type="button" class="btn" id="viewer-close">닫기</button>
+    </div>
+  </dialog>
+
+  <footer>
+    <p class="visits" id="visits" hidden>오늘 <b id="visits-day"></b>명, 지금까지 <b id="visits-total"></b>명이 다녀갔어요</p>
+    <p>입력한 내용은 이 화면 안에서만 계산하고 어디에도 보내지 않아요. 방문은 숫자로만 세요. 결과는 다이어리 생김새로 고른 제안이라, 써 보면서 내 방식대로 바꾸면 돼요.</p>
+    <p>만든 곳: <a href="https://blog.naver.com/whamsik">왬식이로그</a>. 결과를 복사해서 댓글로 알려 주면 구경하러 갈게요.</p>
+  </footer>
+</main>
+
+<script>
+/* 상담 주제 목록. 주소 뒤에 #아이디를 붙이면 그 주제가 열린다. 주제가 둘 이상이면 위쪽에 고르는 메뉴가 생긴다 */
+const TOOLS = [
+  { id: "diary-split", name: "다이어리 분권화", title: "다이어리 분권화 상담소" }
+];
+
+const TOPICS = [
+  ["schedule", "개인 일정"], ["work", "회사 일"], ["diary", "일기"], ["blog", "블로그, SNS 계획"],
+  ["study", "공부 기록"], ["money", "가계부, 소비 기록"], ["wish", "위시리스트"], ["memo", "막노트"],
+  ["habit", "습관 트래커"], ["media", "독서, 영화 기록"], ["travel", "여행 기록"], ["health", "운동, 건강"],
+  ["copy", "필사"], ["scrap", "스크랩"], ["fan", "덕질 기록"]
+];
+const LABEL = Object.fromEntries(TOPICS);
+const FORMS = [["bound", "제본"], ["binder", "바인더"]];
+const LAYOUTS = [["monthly", "월간"], ["weekly", "주간"], ["daily", "하루 한 쪽"], ["free", "빈 속지"]];
+const SIZES = [["s", "손바닥"], ["m", "중간"], ["l", "큼"]];
+const DATED = [["dated", "날짜 인쇄"], ["undated", "만년형"]];
+/* 주제별 예시 그림. 파일은 img 폴더에 있다 */
+const SHOTS = {
+  schedule: [["monthly", "먼슬리 달력"]], work: [["weekly", "위클리"]],
+  diary: [["oneline", "한 줄 일기"], ["mood", "기분 동그라미"]], blog: [["blog", "발행 주간 기록"]],
+  study: [["timetable", "주간 시간표"]], money: [["ledger", "가계부"], ["saving", "저금 100칸"]],
+  wish: [["wish", "위시리스트"]], habit: [["habit", "습관 트래커"]],
+  media: [["movie", "영화 기록"], ["shelf", "책장"]], health: [["sleep", "수면 기록"]]
+};
+const TAB_COLORS = ["--hl-yellow", "--hl-sky", "--hl-mint", "--hl-pink", "--hl-lilac"];
+
+const EXAMPLE = {
+  example: true,
+  diaries: [
+    { id: 1, name: "파일로팩스 A6", form: "binder", layouts: ["monthly", "free"], size: "m", dated: "dated" },
+    { id: 2, name: "킨보르 위클리", form: "bound", layouts: ["weekly", "free"], size: "m", dated: "dated" },
+    { id: 3, name: "다이소 6개월 만년형", form: "bound", layouts: ["weekly"], size: "s", dated: "undated" },
+    { id: 4, name: "다이소 A7 바인더 + 일력", form: "binder", layouts: ["daily"], size: "s", dated: "dated" },
+    { id: 5, name: "파일로팩스 A8", form: "binder", layouts: ["free"], size: "s", dated: "undated" }
+  ],
+  topics: ["schedule", "work", "diary", "blog", "money", "wish", "memo", "habit", "media", "travel"]
+};
+const PRESETS = [
+  ["윅스형 위클리", { form: "bound", layouts: ["weekly", "free"], size: "m", dated: "dated" }],
+  ["하루 한 쪽 다이어리", { form: "bound", layouts: ["monthly", "daily"], size: "m", dated: "dated" }],
+  ["먼슬리 노트", { form: "bound", layouts: ["monthly", "free"], size: "m", dated: "dated" }],
+  ["만년 위클리", { form: "bound", layouts: ["weekly"], size: "s", dated: "undated" }],
+  ["6공 바인더", { form: "binder", layouts: ["free"], size: "m", dated: "undated" }],
+  ["미니 바인더", { form: "binder", layouts: ["free"], size: "s", dated: "undated" }],
+  ["빈 노트", { form: "bound", layouts: ["free"], size: "m", dated: "undated" }],
+  ["직접 고르기", null]
+];
+const blank = id => ({ id, name: "", form: "bound", layouts: ["weekly"], size: "m", dated: "dated" });
+
+/* 주제가 어떤 다이어리에 맞는지 점수와 이유를 낸다 */
+function parts(t, d, held) {
+  const has = x => d.layouts.includes(x), small = d.size === "s", roomy = d.size !== "s", large = d.size === "l";
+  const binder = d.form === "binder", undated = d.dated === "undated", on = x => held.includes(x);
+  const p = [], add = (c, pts, why) => { if (c) p.push([pts, why || ""]); };
+  switch (t) {
+    case "schedule":
+      add(has("monthly"), 6, "월간이 있어서 한 달 일정이 한눈에 보여요");
+      add(has("weekly"), 3, "주간 칸에 약속을 바로 적을 수 있어요");
+      add(has("free"), 2, "빈 속지에 달력을 그려서 써요");
+      add(has("daily"), 1, "하루 한 쪽에 그날 일정을 적어요");
+      add(roomy, 1); add(on("work"), -4); break;
+    case "work":
+      add(has("weekly"), 5, "주간이라 일주일 업무가 한 번에 보여요");
+      add(has("daily"), 3, "하루 한 쪽에 그날 할 일을 적어요");
+      add(has("monthly"), 2, "월간에 마감과 회의를 적어요");
+      add(has("free"), 1, "빈 속지에 업무 메모를 적어요");
+      add(!binder, 1); add(!undated, 1); add(roomy, 1); add(on("schedule"), -4); break;
+    case "diary":
+      add(has("daily"), 6, "하루 한 쪽이라 일기에 딱 맞아요");
+      add(has("free"), 3, "빈 속지라 쓰고 싶은 만큼 쓸 수 있어요");
+      add(has("weekly"), 1, "주간 칸에 하루 한 줄씩 적어요"); break;
+    case "blog":
+      add(has("weekly"), 5, "주간으로 발행 일정을 잡기 좋아요");
+      add(undated, 2, "만년형이라 쉬는 주가 있어도 빈칸이 안 남아요");
+      add(has("monthly"), 2, "월간에 발행일을 표시해요");
+      add(has("free"), 1, "빈 속지에 글감을 모아요");
+      add(on("work"), -4); add(on("schedule"), -1); break;
+    case "study":
+      add(has("weekly"), 4, "주간으로 공부한 날이 보여요");
+      add(has("daily"), 4, "하루 한 쪽에 공부한 내용을 적어요");
+      add(undated, 2, "만년형이라 시험 기간에만 써도 돼요");
+      add(has("free"), 2, "빈 속지에 정리 노트를 써요");
+      add(on("work"), -3); break;
+    case "money":
+      add(small, 3, "작아서 들고 다니다가 쓴 날 바로 적어요");
+      add(has("weekly"), 2, "주간으로 일주일 지출이 보여요");
+      add(has("free"), 2, "빈 속지에 표를 그려서 써요");
+      add(binder, 1); break;
+    case "wish":
+      add(small, 4, "들고 다니는 크기라 사고 싶은 게 생기면 바로 적어요");
+      add(binder, 2, "다 산 목록은 빼낼 수 있어요");
+      add(has("free"), 1, "빈 속지에 목록을 적어요");
+      add(on("money"), 2, "소비 기록과 같은 권이라 사면 바로 옮겨 적어요"); break;
+    case "memo":
+      add(small, 4, "작아서 어디든 들고 다닐 수 있어요");
+      add(has("free"), 3, "빈 속지라 아무거나 적기 좋아요"); break;
+    case "habit":
+      add(on("schedule"), 3, "매일 펴는 메인에 있어야 체크를 안 잊어요");
+      add(has("free"), 3, "빈 속지에 표를 그려서 체크해요");
+      add(has("monthly"), 2, "월간 칸에 표시해요"); break;
+    case "media":
+      add(binder, 3, "속지를 더 끼울 수 있어서 기록이 쌓여도 괜찮아요");
+      add(has("free"), 3, "빈 속지에 감상을 길게 쓸 수 있어요");
+      add(roomy, 1); break;
+    case "travel":
+      add(binder, 3, "여행마다 속지를 추가할 수 있어요");
+      add(has("free"), 3, "빈 속지에 사진과 티켓을 붙여요");
+      add(roomy, 1); add(on("media"), 2, "독서, 영화 기록과 한 권에 모아요"); break;
+    case "health":
+      add(has("weekly"), 3, "주간으로 운동한 날이 보여요");
+      add(has("free"), 2, "빈 속지에 기록 표를 그려요");
+      add(small, 1); add(on("habit"), 2, "습관 트래커와 같이 보면 좋아요"); break;
+    case "copy":
+      add(has("free"), 4, "빈 속지에 옮겨 적기 좋아요");
+      add(has("daily"), 2, "하루 한 쪽씩 옮겨 적어요");
+      add(large, 2, "커서 긴 글도 들어가요"); break;
+    case "scrap":
+      add(has("free"), 3, "빈 속지에 붙이기 좋아요");
+      add(large, 3, "커서 큰 종이도 붙일 수 있어요");
+      add(binder, 2, "두꺼워지면 속지를 나눠 뺄 수 있어요"); break;
+    case "fan":
+      add(binder, 3, "속지와 포켓을 계속 추가할 수 있어요");
+      add(has("free"), 3, "빈 속지에 마음대로 꾸며요"); break;
+  }
+  return p;
+}
+function capacity(d) {
+  if (d.form === "binder") return d.size === "s" ? 3 : 4;
+  return 2 + (d.layouts.includes("free") && d.size !== "s" ? 1 : 0);
+}
+function consult(state) {
+  const diaries = state.diaries, held = new Map(diaries.map(d => [d.id, []])), left = [];
+  for (const [t] of TOPICS) {
+    if (!state.topics.includes(t)) continue;
+    let best = null;
+    for (const d of diaries) {
+      const h = held.get(d.id);
+      if (h.length >= capacity(d)) continue;
+      const ps = parts(t, d, h.map(x => x.id));
+      let score = ps.reduce((a, x) => a + x[0], 0) - h.length * (d.form === "binder" ? 0.5 : 2);
+      const top = ps.filter(x => x[1]).sort((a, b) => b[0] - a[0])[0];
+      if (score < 2) continue;
+      if (!best || score > best.score || (score === best.score && h.length < held.get(best.d.id).length)) best = { d, score, why: top ? top[1] : "다른 권보다 여유가 있어요" };
+    }
+    if (best) held.get(best.d.id).push({ id: t, label: LABEL[t], why: best.why }); else left.push(LABEL[t]);
+  }
+  let mainId = (diaries.find(d => held.get(d.id).some(x => x.id === "schedule")) || {}).id;
+  if (mainId === undefined) {
+    const most = diaries.slice().sort((a, b) => held.get(b.id).length - held.get(a.id).length)[0];
+    if (most && held.get(most.id).length) mainId = most.id;
+  }
+  const cards = diaries.map((d, i) => {
+    const items = held.get(d.id), ids = items.map(x => x.id);
+    return {
+      name: d.name.trim() || "다이어리 " + (i + 1), items, main: d.id === mainId,
+      role: !items.length ? "쉬는 중" : d.id === mainId ? "메인" : items[0].label.split(",")[0],
+      daily: d.id === mainId || ids.includes("diary") || ids.includes("habit")
+    };
+  });
+  cards.sort((a, b) => (b.main - a.main) || ((b.items.length > 0) - (a.items.length > 0)));
+  const used = cards.filter(c => c.items.length), main = cards.find(c => c.main);
+  const rules = [];
+  if (main && main.items.some(x => x.id === "schedule")) rules.push("개인 약속과 일정은 " + main.name + "에만 적어요. 다른 권에 또 적으면 금방 헷갈려요.");
+  const daily = used.filter(c => c.daily);
+  if (daily.length && used.length > daily.length) rules.push("매일 펴는 건 " + daily.map(c => c.name).join(", ") + ". 나머지는 쓸 일이 있을 때만 펴요.");
+  if (used.length) rules.push("한 달은 용도를 바꾸지 말고 써 보세요. 자꾸 바꾸면 어디에 뭘 적었는지 잊어버려요.");
+  return { cards, left, rules, used: used.length };
+}
+function typeOf(r) {
+  const used = r.cards.filter(c => c.items.length), rest = r.cards.length - used.length;
+  if (!used.length) return null;
+  const total = used.reduce((a, c) => a + c.items.length, 0), main = used.find(c => c.main);
+  if (r.left.length) return ["기록 부자형", "적고 싶은 게 다이어리보다 많아요. 주제를 조금 덜어 내면 더 오래 써요."];
+  if (rest >= 2 && rest >= used.length) return ["다이어리 수집가형", "쓰는 권보다 쉬는 권이 많아요. 모으는 것도 취미니까 괜찮아요."];
+  if (used.length === 1) return ["한 권 올인형", "전부 한 권에 모아요. 챙길 게 하나라 빠뜨릴 일이 없어요."];
+  if (used.length === 2) return ["단짝 두 권형", "두 권이 역할을 나눠 가져요. 헷갈릴 일이 가장 적은 조합이에요."];
+  if (used.every(c => c.items.length === 1)) return ["한 권 한 주제형", "권마다 주제가 하나씩이에요. 어디에 뭘 적을지 고민할 일이 없어요."];
+  if (main && main.items.length * 2 >= total) return ["메인 집중형", "메인 한 권이 절반 이상을 맡고 나머지가 거들어요. 메인만 챙겨도 하루가 굴러가요."];
+  return ["골고루 분산형", "여러 권이 주제를 고르게 나눠 가졌어요. 권마다 펴는 때가 달라서 규칙만 지키면 오래 가요."];
+}
+function asText(r) {
+  const lines = ["다이어리 분권화 상담 결과"];
+  if (r.type) lines.push("유형 : " + r.type[0]);
+  for (const c of r.cards) lines.push(c.items.length ? "[" + c.role + "] " + c.name + " : " + c.items.map(x => x.label).join(" / ") : "[쉬는 중] " + c.name);
+  if (r.left.length) lines.push("자리가 없는 주제 : " + r.left.join(" / "));
+  if (r.rules.length) { lines.push("", "지킬 규칙"); r.rules.forEach((x, i) => lines.push((i + 1) + ". " + x)); }
+  return lines.join("\n");
+}
+
+/* 화면 */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const KEY = "diary-split-v1";
+let state;
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+function chips(kind, name, options, picked, id) {
+  return options.map(([v, label]) => '<label class="chip"><input type="' + kind + '" id="' + id + "-" + v + '" name="' + name + '" value="' + v + '"' +
+    (picked.includes(v) ? " checked" : "") + "><span>" + label + "</span></label>").join("");
+}
+function renderNotice() {
+  $("notice").innerHTML = state.example
+    ? '<p>지금 보이는 건 <b>예시</b>예요. 왬식이가 가진 다이어리 5권으로 채워 뒀어요.</p><button type="button" class="btn" data-act="mine">내 다이어리로 시작</button>'
+    : '<p>아래에서 다이어리 종류를 눌러 추가해 주세요. 이름은 안 적어도 돼요.</p><button type="button" class="btn ghost" data-act="example">예시 다시 보기</button>';
+}
+function renderDiaries() {
+  renderNotice();
+  $("preset-row").innerHTML = PRESETS.map((x, i) => '<button type="button" class="preset" data-preset="' + i + '">' + (x[1] ? "+ " : "") + x[0] + "</button>").join("");
+  $("presets").hidden = state.diaries.length >= 10;
+  if (!state.diaries.length) { $("diaries").innerHTML = '<p class="empty">아직 추가한 다이어리가 없어요.</p>'; return; }
+  $("diaries").innerHTML = state.diaries.map((d, i) => {
+    const p = "d" + d.id;
+    return '<div class="diary" data-id="' + d.id + '">' +
+      '<div class="diary-top"><input type="text" id="' + p + '-name" data-f="name" maxlength="30" aria-label="다이어리 이름" placeholder="다이어리 ' + (i + 1) + '" value="' + esc(d.name) + '">' +
+      '<button type="button" class="remove" data-act="remove">빼기</button></div>' +
+      '<div class="row"><span class="row-label">형태</span>' + chips("radio", p + "-form", FORMS, [d.form], p + "-form") + "</div>" +
+      '<div class="row"><span class="row-label">속지</span>' + chips("checkbox", p + "-layouts", LAYOUTS, d.layouts, p + "-lay") + "</div>" +
+      '<div class="row"><span class="row-label">크기</span>' + chips("radio", p + "-size", SIZES, [d.size], p + "-size") + "</div>" +
+      '<div class="row"><span class="row-label">날짜</span>' + chips("radio", p + "-dated", DATED, [d.dated], p + "-dated") + "</div></div>";
+  }).join("");
+}
+function renderTopics() { $("topics").innerHTML = chips("checkbox", "topic", TOPICS, state.topics, "topic"); }
+function shots(topic) {
+  const list = SHOTS[topic];
+  if (!list) return "";
+  return '<div class="shots">' + list.map(([file, name]) => '<button type="button" class="shot" data-shot="' + file + '" data-name="' + name + '" aria-label="' + name + ' 예시 그림 크게 보기">' +
+    '<img src="img/' + file + '.jpg" alt="" loading="lazy" width="960" height="720"><span>' + name + "</span></button>").join("") + "</div>";
+}
+let last = null;
+function renderResult() {
+  const el = $("result");
+  if (!state.diaries.length) { last = null; el.innerHTML = '<p class="summary">다이어리를 먼저 추가해 주세요.</p>'; return; }
+  if (!state.topics.length) { last = null; el.innerHTML = '<p class="summary">적고 싶은 것을 하나 이상 골라 주세요.</p>'; return; }
+  const r = last = consult(state);
+  r.type = typeOf(r);
+  let html = (r.type ? '<div class="type"><span class="type-eyebrow">나의 분권화 유형</span><span class="type-name"><mark>' + r.type[0] + "</mark></span><p>" + r.type[1] + "</p></div>" : "") + '<p class="summary">' + (r.used ? state.diaries.length + "권 중 " + r.used + "권에 용도가 생겼어요." : "지금 고른 주제에 맞는 다이어리가 없어요. 속지를 다시 골라 보세요.") + "</p>";
+  if (r.cards.some(c => c.items.some(x => SHOTS[x.id]))) html += '<p class="hint">작은 그림은 이렇게 적어 보라는 예시예요. 누르면 크게 보여요.</p>';
+  let color = 0;
+  html += '<div class="cards">' + r.cards.map(c => {
+    if (!c.items.length) return '<article class="card rest"><div class="holes"></div><div class="card-body"><div class="tab"><span class="role">쉬는 중</span><span class="dname">' + esc(c.name) + '</span></div><p>억지로 용도를 만들지 말고 비워 두세요. 새로 적고 싶은 게 생기면 그때 꺼내면 돼요.</p></div></article>';
+    const tab = TAB_COLORS[color++ % TAB_COLORS.length];
+    return '<article class="card"><div class="holes"></div><div class="card-body"><div class="tab" style="background:var(' + tab + ')"><span class="role">' + esc(c.role) + '</span><span class="dname">' + esc(c.name) + "</span>" +
+      (c.daily ? '<span class="daily">매일 펴요</span>' : "") + "</div><ul>" +
+      c.items.map(x => "<li><b>" + x.label + "</b><small>" + x.why + "</small>" + shots(x.id) + "</li>").join("") + "</ul></div></article>";
+  }).join("") + "</div>";
+  if (r.left.length) html += '<div class="note"><h3>자리가 없는 주제</h3><ul><li>' + r.left.join(", ") + '</li><li>덜 급한 주제를 내려놓거나, 빈 속지가 있는 노트를 한 권 더하면 들어가요.</li></ul></div>';
+  if (r.rules.length) html += '<div class="note"><h3>지킬 규칙</h3><ol>' + r.rules.map(x => "<li>" + esc(x) + "</li>").join("") + "</ol></div>";
+  el.innerHTML = html;
+}
+function refresh(all) { if (all) { renderDiaries(); renderTopics(); } renderResult(); save(); $("copied").textContent = ""; $("copy-box").style.display = "none"; }
+
+const viewer = $("viewer");
+$("result").addEventListener("click", e => {
+  const b = e.target.closest(".shot"); if (!b) return;
+  $("viewer-img").src = "img/" + b.dataset.shot + ".jpg";
+  $("viewer-img").alt = b.dataset.name + " 예시 그림";
+  $("viewer-title").textContent = b.dataset.name;
+  if (viewer.showModal) viewer.showModal(); else viewer.setAttribute("open", "");
+});
+$("viewer-close").addEventListener("click", () => viewer.close ? viewer.close() : viewer.removeAttribute("open"));
+viewer.addEventListener("click", e => { if (e.target === viewer && viewer.close) viewer.close(); });
+document.addEventListener("click", e => {
+  const act = e.target.dataset && e.target.dataset.act;
+  if (!act) return;
+  if (act === "mine") state = { example: false, diaries: [], topics: [] };
+  if (act === "example") state = JSON.parse(JSON.stringify(EXAMPLE));
+  if (act === "remove") { const id = +e.target.closest(".diary").dataset.id; state.diaries = state.diaries.filter(d => d.id !== id); state.example = false; }
+  refresh(true);
+});
+$("preset-row").addEventListener("click", e => {
+  const b = e.target.closest(".preset"); if (!b) return;
+  const [label, shape] = PRESETS[+b.dataset.preset];
+  const id = Math.max(0, ...state.diaries.map(d => d.id)) + 1;
+  state.diaries.push(shape ? { id, name: label, form: shape.form, layouts: shape.layouts.slice(), size: shape.size, dated: shape.dated } : blank(id));
+  state.example = false; refresh(true);
+  const input = $("d" + id + "-name"); if (!input) return;
+  if (shape) input.closest(".diary").scrollIntoView({ block: "nearest" }); else input.focus();
+});
+$("diaries").addEventListener("input", e => {
+  const box = e.target.closest(".diary"); if (!box) return;
+  const d = state.diaries.find(x => x.id === +box.dataset.id), t = e.target;
+  if (t.dataset.f === "name") d.name = t.value;
+  else if (t.type === "radio") d[t.name.split("-")[1]] = t.value;
+  else if (t.type === "checkbox") d.layouts = LAYOUTS.map(x => x[0]).filter(v => $("d" + d.id + "-lay-" + v).checked);
+  if (state.example) { state.example = false; renderNotice(); }
+  refresh(false);
+});
+$("topics").addEventListener("change", () => {
+  state.topics = TOPICS.map(x => x[0]).filter(v => $("topic-" + v).checked);
+  refresh(false);
+});
+$("copy").addEventListener("click", async () => {
+  if (!last) { $("copied").textContent = "먼저 적고 싶은 것을 골라 주세요."; return; }
+  const text = asText(last);
+  try { await navigator.clipboard.writeText(text); $("copied").textContent = "복사했어요. 댓글이나 메모에 붙여 넣어 보세요."; }
+  catch (err) {
+    const box = $("copy-box"); box.value = text; box.style.display = "block"; box.focus(); box.select();
+    $("copied").textContent = "아래 글을 길게 눌러 복사해 주세요.";
+  }
+});
+
+function route() {
+  const tool = TOOLS.find(x => x.id === location.hash.slice(1)) || TOOLS[0];
+  for (const x of TOOLS) { const el = $("tool-" + x.id); if (el) el.hidden = x !== tool; }
+  document.title = tool.title;
+  const nav = $("site-nav");
+  nav.hidden = TOOLS.length < 2;
+  nav.innerHTML = TOOLS.map(x => '<a href="#' + x.id + '"' + (x === tool ? ' aria-current="page"' : "") + ">" + x.name + "</a>").join("");
+}
+window.addEventListener("hashchange", route);
+route();
+
+/* 방문자 수. 가입 없는 무료 카운터를 쓴다. 같은 브라우저는 하루에 한 번만 세서 새로고침으로는 늘지 않는다.
+   내 컴퓨터에서 파일로 열 때와 바깥 주소를 못 부르는 곳(claude.ai)에서는 세지 않고 숫자도 숨긴다 */
+const COUNTER = { base: "https://countapi.mileshilliard.com/api/v1/", total: "sangdamso_k7q2x9_total", day: "sangdamso_k7q2x9_d" };
+async function countVisit() {
+  if (location.protocol !== "https:") return;
+  const d = new Date(), today = "" + d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+  let canStore = true, first = false;
+  try { first = localStorage.getItem("visit-day") !== today; if (first) localStorage.setItem("visit-day", today); } catch (e) { canStore = false; }
+  const hit = canStore && first;
+  const call = async key => {
+    const r = await fetch(COUNTER.base + (hit ? "hit/" : "get/") + key);
+    if (r.status === 404) return 0;
+    if (!r.ok) throw new Error("counter");
+    return Number((await r.json()).value) || 0;
+  };
+  try {
+    const [total, day] = await Promise.all([call(COUNTER.total), call(COUNTER.day + today)]);
+    $("visits-day").textContent = day.toLocaleString("ko-KR");
+    $("visits-total").textContent = total.toLocaleString("ko-KR");
+    $("visits").hidden = false;
+  } catch (e) {
+    if (hit) try { localStorage.removeItem("visit-day"); } catch (e2) {}
+  }
+}
+countVisit();
+
+function start(saved) {
+  state = saved && Array.isArray(saved.diaries) && saved.diaries.length ? saved : null;
+  if (!state) { try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} }
+  if (!state || !Array.isArray(state.diaries) || !Array.isArray(state.topics) || (!state.diaries.length && state.example !== false)) state = JSON.parse(JSON.stringify(EXAMPLE));
+  renderDiaries(); renderTopics(); renderResult();
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => state);
+if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
+</script>
+</body>
+</html>
