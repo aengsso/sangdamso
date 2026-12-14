@@ -339,7 +339,8 @@ function parts(t, d, held) {
     case "diary":
       add(has("daily"), 6, "하루 한 쪽이라 일기에 딱 맞아요");
       add(has("free"), 3, "빈 속지라 쓰고 싶은 만큼 쓸 수 있어요");
-      add(has("weekly"), 1, "주간 칸에 하루 한 줄씩 적어요"); break;
+      add(has("weekly"), 2, "주간 칸 빈 곳에 하루 한 줄씩 적어요");
+      add(has("monthly"), 2, "월간 칸 빈 곳에 한 줄 일기를 적어요"); break;
     case "blog":
       add(has("weekly"), 5, "주간으로 발행 일정을 잡기 좋아요");
       add(undated, 2, "만년형이라 쉬는 주가 있어도 빈칸이 안 남아요");
