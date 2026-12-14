@@ -133,13 +133,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .card li small { font-size: 14px; color: var(--ink-soft); padding-left: 15px; }
 .shots { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 0 0 15px; }
 .shot { border: 1.5px solid var(--ink); border-radius: 6px; background: var(--card); padding: 0; width: 108px; overflow: hidden; display: flex; flex-direction: column; text-align: left; }
-.shot img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; background: var(--paper); }
+.shot img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: top; background: var(--paper); }
 .shot span { font-size: 13px; line-height: 1.3; padding: 4px 6px 5px; border-top: 1.5px solid var(--ink); }
 .shot:hover { box-shadow: 2px 2px 0 var(--ink); }
-dialog { border: 1.5px solid var(--ink); border-radius: 6px; padding: 12px; width: min(92vw, 720px); max-height: 92vh; background: var(--card); color: var(--ink); }
+dialog { border: 1.5px solid var(--ink); border-radius: 6px; padding: 12px; width: min(92vw, 560px); max-height: 92vh; background: var(--card); color: var(--ink); }
 dialog::backdrop { background: rgba(42, 48, 66, .55); }
 dialog img { display: block; width: 100%; height: auto; border: 1.5px solid var(--ink); border-radius: 4px; }
-.viewer-foot { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; padding-top: 10px; }
+.viewer-foot { position: sticky; bottom: -12px; background: var(--card); padding-bottom: 12px; margin-bottom: -12px; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; padding-top: 10px; }
 .viewer-foot p { margin: 0; font-size: 14px; color: var(--ink-soft); flex: 1 1 200px; }
 .viewer-foot b { display: block; font-family: var(--display); font-size: 22px; color: var(--ink); line-height: 1.2; }
 .card.rest .tab { background: #e9edf2; }
@@ -497,7 +497,7 @@ function shots(topic) {
   const list = SHOTS[topic];
   if (!list) return "";
   return '<div class="shots">' + list.map(([file, name]) => '<button type="button" class="shot" data-shot="' + file + '" data-name="' + name + '" aria-label="' + name + ' 예시 그림 크게 보기">' +
-    '<img src="img/' + file + '.jpg" alt="" loading="lazy" width="960" height="720"><span>' + name + "</span></button>").join("") + "</div>";
+    '<img src="img/' + file + '.jpg" alt="" loading="lazy" width="800" height="1000"><span>' + name + "</span></button>").join("") + "</div>";
 }
 let last = null;
 function renderResult() {
@@ -630,7 +630,7 @@ $("copy").addEventListener("click", async () => {
       '<li><span class="k">크기</span><span class="v">' + ({ s: "손바닥", m: "중간", l: "큼" })[r.size] + "</span><small>" + r.sizeWhy + "</small></li>" +
       '<li><span class="k">날짜</span><span class="v">' + (r.dated === "dated" ? "날짜 인쇄" : "만년형") + "</span><small>" + (r.dated === "dated" ? "거의 매일 쓰니 날짜가 인쇄된 게 편해요" : "빼먹는 날이 있어도 빈칸이 안 남게 날짜를 직접 쓰는 게 좋아요") + "</small></li>" +
       '<li><span class="k">형태</span><span class="v">' + (r.form === "binder" ? "바인더" : "제본") + "</span><small>" + (r.form === "binder" ? "속지를 빼고 끼우고 순서를 바꿀 수 있어요" : "가볍고 얇아요. 산 그대로 쓰면 돼요") + "</small></li></ul>" +
-      (pics.length ? '<div class="shots">' + pics.map(([file, nm]) => '<button type="button" class="shot" data-shot="' + file + '" data-name="' + nm + '" aria-label="' + nm + ' 예시 그림 크게 보기"><img src="img/' + file + '.jpg" alt="" loading="lazy" width="960" height="720"><span>' + nm + "</span></button>").join("") + "</div>" : "") + "</div>" +
+      (pics.length ? '<div class="shots">' + pics.map(([file, nm]) => '<button type="button" class="shot" data-shot="' + file + '" data-name="' + nm + '" aria-label="' + nm + ' 예시 그림 크게 보기"><img src="img/' + file + '.jpg" alt="" loading="lazy" width="800" height="1000"><span>' + nm + "</span></button>").join("") + "</div>" : "") + "</div>" +
       '<div class="note"><h3>살 때 볼 것</h3><ul>' + r.check.map(x => "<li>" + x + "</li>").join("") + "</ul></div>" +
       '<div class="actions"><button type="button" class="btn primary" id="pick-send">이 다이어리로 분권화 상담 하기</button><span class="copied" id="pick-msg" role="status"></span></div>';
   }
@@ -669,7 +669,7 @@ $("copy").addEventListener("click", async () => {
     ["timetable", "주간 시간표", "grid", ["plan"], "slow", "세로 한 칸을 한 시간으로 잡고 일정을 덩어리로 칠해요."],
     ["oneline", "한 줄 일기", "dot", ["mood"], "quick", "날짜 숫자만 세로로 적어 두고 하루 한 줄씩 채워요."],
     ["mood", "기분 동그라미", "dot", ["mood"], "slow", "날짜마다 동그라미를 그리고 그날 기분 색으로 칠해요."],
-    ["yearpixel", "이어 인 픽셀", "grid", ["mood"], "slow", "가로 31칸, 세로 12칸을 그리고 하루 한 칸을 그날 기분 색으로 칠해요."],
+    ["yearpixel", "이어 인 픽셀", "grid", ["mood"], "slow", "가로 12칸, 세로 31칸을 그리고 하루 한 칸을 그날 기분 색으로 칠해요."],
     ["shelf", "책장", "grid", ["hobby"], "quick", "빈 책을 여러 권 그려 두고 한 권 읽을 때마다 칠해요."],
     ["movie", "영화 기록", "dot", ["hobby"], "slow", "표 모양 칸을 미리 그려 두고 볼 때마다 제목, 날짜, 별점을 채워요."],
     ["travel", "여행 기록", "dot", ["hobby"], "slow", "어디, 언제, 누구랑을 적고 다닌 곳을 한 줄로 이어요."],
@@ -681,7 +681,7 @@ $("copy").addEventListener("click", async () => {
     dot: ["symbols", "기호 정리", "할 일, 끝낸 일, 미룬 일 기호를 맨 앞 장에 적어 둬요. 한 해 동안 같은 기호를 써요."] };
   let a = { paper: "grid", want: "habit", effort: "quick" };
   try { const saved = JSON.parse(localStorage.getItem(KEY)); if (saved && QS.every(q => q[2].some(o => o[0] === saved[q[0]]))) a = saved; } catch (e) {}
-  const shot = (file, nm) => '<button type="button" class="shot" data-shot="' + file + '" data-name="' + nm + '" aria-label="' + nm + ' 예시 그림 크게 보기"><img src="img/' + file + '.jpg" alt="" loading="lazy" width="960" height="720"><span>크게 보기</span></button>';
+  const shot = (file, nm) => '<button type="button" class="shot" data-shot="' + file + '" data-name="' + nm + '" aria-label="' + nm + ' 예시 그림 크게 보기"><img src="img/' + file + '.jpg" alt="" loading="lazy" width="800" height="1000"><span>크게 보기</span></button>';
   function render() {
     const scored = PAGES.map((p, i) => ({ p, i, s: (p[3].includes(a.want) ? 4 : 0) + (a.paper === "both" ? 1 : p[2] === a.paper ? 2 : 0) + (p[4] === a.effort ? 1 : 0) }))
       .sort((x, y) => y.s - x.s || x.i - y.i).slice(0, 3);
