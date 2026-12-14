@@ -222,7 +222,7 @@ footer a { color: var(--pen); }
   <header>
     <span class="eyebrow">빈 노트 앞에서 막막할 때</span>
     <h1>모눈, 도트 노트 <mark>첫 장</mark> 추천</h1>
-    <p class="lead">모눈이나 도트 노트를 샀는데 뭘 그려야 할지 모르겠다면, 세 가지만 골라 보세요. 따라 그릴 예시 세 장을 골라 드려요.</p>
+    <p class="lead">모눈이나 도트 노트를 샀는데 뭘 그려야 할지 모르겠다면, 세 가지만 골라 보세요. 예시 그림 38장 중에 맞는 걸 골라 드려요.</p>
   </header>
   <section aria-labelledby="h-note-q">
     <h2 id="h-note-q"><span class="num">1</span>세 가지 질문</h2>
@@ -675,20 +675,41 @@ $("copy").addEventListener("click", async () => {
     ["travel", "여행 기록", "dot", ["hobby"], "slow", "어디, 언제, 누구랑을 적고 다닌 곳을 한 줄로 이어요."],
     ["pixelart", "픽셀 그림", "grid", ["fun"], "quick", "칸 수만 세어 색칠해요. 그림을 못 그려도 돼요."],
     ["bingo", "빙고", "dot", ["fun", "habit"], "quick", "네모를 가로 4개, 세로 4개로 그려 해 볼 것을 적고, 하면 칠해요."],
-    ["memo", "막노트", "grid", ["fun"], "quick", "칸을 대충 나눠 생각나는 대로 적어요. 예쁘게 안 써도 돼요."]
+    ["memo", "막노트", "grid", ["fun"], "quick", "칸을 대충 나눠 생각나는 대로 적어요. 예쁘게 안 써도 돼요."],
+    ["todo", "오늘 할 일", "dot", ["plan"], "quick", "꼭 할 것 세 개와 시간 나면 할 것을 나눠 적어요."],
+    ["dday", "디데이 세기", "grid", ["plan"], "quick", "남은 날만큼 칸을 그리고 하루에 한 칸씩 지워요."],
+    ["meal", "주간 식단", "dot", ["plan"], "quick", "요일마다 점심과 저녁을 미리 적어 둬요."],
+    ["water", "물 마시기 체크", "grid", ["habit"], "quick", "하루 여덟 잔을 컵으로 그려 두고 마실 때마다 칠해요."],
+    ["challenge", "30일 챌린지", "dot", ["habit"], "quick", "서른 칸을 그리고 한 가지 습관만 30일 동안 체크해요."],
+    ["cleaning", "청소 체크표", "grid", ["habit"], "slow", "할 일을 세로로, 요일을 가로로 적고 한 날만 칠해요."],
+    ["nospend", "무지출 달력", "dot", ["money"], "quick", "작은 달력을 그리고 돈을 안 쓴 날만 칠해요."],
+    ["bills", "고정 지출 체크표", "grid", ["money"], "slow", "매달 나가는 돈을 세로로 적고 낸 달을 칠해요."],
+    ["jar", "저금통 채우기", "dot", ["money"], "slow", "저금통 안에 동그라미를 그려 두고 모을 때마다 아래부터 칠해요."],
+    ["gratitude", "감사 일기", "dot", ["mood"], "quick", "날짜마다 고마웠던 것 세 가지를 적어요."],
+    ["weather", "날씨 기록", "grid", ["mood"], "quick", "달력 칸을 그날 날씨 색으로 칠해요."],
+    ["review", "한 달 돌아보기", "dot", ["mood"], "slow", "잘한 것, 아쉬운 것, 다음 달에 할 것을 나눠 적어요."],
+    ["tbr", "읽을 책 목록", "dot", ["hobby"], "quick", "읽고 싶은 책을 적어 두고 다 읽으면 체크해요."],
+    ["series", "드라마 회차 체크", "grid", ["hobby"], "quick", "회차 수만큼 칸을 그리고 본 회차를 칠해요."],
+    ["bookcard", "독서 기록 카드", "dot", ["hobby"], "slow", "제목, 읽은 날, 별점, 기억에 남는 문장을 카드 한 장에 적어요."],
+    ["swatch", "펜 색상표", "grid", ["fun"], "slow", "가진 펜을 한 줄씩 칠해서 실제 색을 모아 둬요."],
+    ["patterns", "패턴 모음", "dot", ["fun"], "slow", "줄무늬, 체크, 물방울 같은 패턴을 네모 안에 연습해요."],
+    ["headers", "제목 꾸미기", "dot", ["fun"], "slow", "밑줄, 상자, 리본으로 제목 쓰는 법을 모아 둬요."]
   ];
   const SETUP = { grid: ["guide", "칸 나누기 가이드", "가로 칸을 2, 3, 4, 6으로 나눈 자리를 표시해 둬요. 다음 장부터 칸 셀 일이 줄어요."],
     dot: ["symbols", "기호 정리", "할 일, 끝낸 일, 미룬 일 기호를 맨 앞 장에 적어 둬요. 한 해 동안 같은 기호를 써요."] };
   let a = { paper: "grid", want: "habit", effort: "quick" };
   try { const saved = JSON.parse(localStorage.getItem(KEY)); if (saved && QS.every(q => q[2].some(o => o[0] === saved[q[0]]))) a = saved; } catch (e) {}
-  const shot = (file, nm) => '<button type="button" class="shot" data-shot="' + file + '" data-name="' + nm + '" aria-label="' + nm + ' 예시 그림 크게 보기"><img src="img/' + file + '.jpg" alt="" loading="lazy" width="800" height="1000"><span>크게 보기</span></button>';
+  const shot = (file, nm, label) => '<button type="button" class="shot" data-shot="' + file + '" data-name="' + nm + '" aria-label="' + nm + ' 예시 그림 크게 보기"><img src="img/' + file + '.jpg" alt="" loading="lazy" width="800" height="1000"><span>' + (label || "크게 보기") + "</span></button>";
   function render() {
-    const scored = PAGES.map((p, i) => ({ p, i, s: (p[3].includes(a.want) ? 4 : 0) + (a.paper === "both" ? 1 : p[2] === a.paper ? 2 : 0) + (p[4] === a.effort ? 1 : 0) }))
-      .sort((x, y) => y.s - x.s || x.i - y.i).slice(0, 3);
+    // 고른 주제의 예시만 모아서, 공들이는 정도가 맞는 것을 먼저, 그다음 노트 종류가 맞는 것을 앞에 둔다
+    const list = PAGES.map((p, i) => ({ p, i, e: p[4] === a.effort ? 1 : 0, s: a.paper === "both" || p[2] === a.paper ? 1 : 0 }))
+      .filter(x => x.p[3].includes(a.want)).sort((x, y) => y.e - x.e || y.s - x.s || x.i - y.i);
+    const scored = list.slice(0, 3), rest = list.slice(3);
     const setups = a.paper === "both" ? [SETUP.grid, SETUP.dot] : [SETUP[a.paper]];
     $("note-result").innerHTML = '<p class="hint">그림은 직접 그린 예시예요. 누르면 크게 보여요. 모눈 예시는 도트 노트에, 도트 예시는 모눈 노트에 칸을 세어 똑같이 그릴 수 있어요.</p>' +
       '<div class="picks">' + scored.map(({ p }, n) => '<article class="pick">' + shot(p[0], p[1]) + '<div class="pick-body"><span class="pick-name"><span class="rank">' + (n + 1) + "</span>" + p[1] + "</span>" +
         '<div class="badges"><span class="badge' + (p[2] === "dot" ? " alt" : "") + '">' + (p[2] === "grid" ? "모눈 예시" : "도트 예시") + '</span><span class="badge" style="background:var(--card)">' + (p[4] === "quick" ? "금방 그려요" : "공들여 그려요") + "</span></div><p>" + p[5] + "</p></div></article>").join("") + "</div>" +
+      (rest.length ? '<div class="note"><h3>같은 주제의 다른 예시</h3><div class="shots">' + rest.map(({ p }) => shot(p[0], p[1], p[1])).join("") + "</div></div>" : "") +
       '<div class="note"><h3>맨 앞 장에 먼저 그려 두면 좋은 것</h3><div class="picks">' + setups.map(s => '<article class="pick" style="border:0;padding:0">' + shot(s[0], s[1]) + '<div class="pick-body"><span class="pick-name">' + s[1] + "</span><p>" + s[2] + "</p></div></article>").join("") + "</div></div>";
   }
   $("note-quiz").innerHTML = QS.map(([k, title, opts]) => '<div class="q"><p class="q-title">' + title + '</p><div class="row">' + chips("radio", "note-" + k, opts, [a[k]], "note-" + k) + "</div></div>").join("");
