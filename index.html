@@ -164,6 +164,15 @@ footer { font-size: 14px; color: var(--ink-soft); border-top: 1.5px dashed #b9c2
 footer a { color: var(--pen); }
 .visits { font-family: var(--display); font-size: 20px; color: var(--ink); }
 .visits[hidden] { display: none; }
+.elsewhere { display: flex; flex-direction: column; gap: 10px; }
+.elsewhere h2 { font-size: 26px; }
+.ext { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; background: var(--card); border: 1.5px solid var(--ink); border-radius: 6px; padding: 14px 16px; box-shadow: 4px 4px 0 var(--ink); color: var(--ink); text-decoration: none; }
+.ext:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+.ext-tag { font-size: 14px; color: var(--pen); }
+.ext-name { font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1.15; }
+.ext-name mark { background: linear-gradient(transparent 55%, var(--hl-pink) 55%, var(--hl-pink) 92%, transparent 92%); color: inherit; padding: 0 3px; }
+.ext p { margin: 0; font-size: 15px; color: var(--ink-soft); grid-column: 1; }
+.ext-go { grid-column: 2; grid-row: 1 / span 3; font-family: var(--display); font-weight: 700; font-size: 34px; color: var(--pen); }
 .visits b { color: var(--pen); font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: no-preference) { .card { animation: drop .28s ease-out both; } }
 @keyframes drop { from { transform: translateY(6px); } to { transform: none; } }
@@ -252,6 +261,17 @@ footer a { color: var(--pen); }
       <button type="button" class="btn" id="viewer-close">닫기</button>
     </div>
   </dialog>
+
+  <!-- 다른 주소에 따로 올린 도구. 저쪽 페이지에서는 상담소로 링크하지 않는다 -->
+  <section class="elsewhere" aria-labelledby="h-elsewhere">
+    <h2 id="h-elsewhere">이런 것도 만들었어요</h2>
+    <a class="ext" href="https://sif-booth-route.pages.dev/" target="_blank" rel="noopener">
+      <span class="ext-tag">서울일러스트레이션페어 V22, 12월 24일~27일</span>
+      <span class="ext-name">서일페 <mark>부스 동선</mark> 짜기</span>
+      <p>가고 싶은 작가를 담으면 덜 걷는 순서로 길을 그려 줘요. 다녀온 곳 체크, 미니 가계부도 있어요.</p>
+      <span class="ext-go" aria-hidden="true">→</span>
+    </a>
+  </section>
 
   <footer>
     <p class="visits" id="visits" hidden>오늘 <b id="visits-day"></b>명, 지금까지 <b id="visits-total"></b>명이 다녀갔어요</p>
